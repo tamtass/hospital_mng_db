@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Hospital Management System</title>
+<link rel="stylesheet" href="css/style.css"/>
+</head>
+<body>
+
+<div class="sidebar">
+  <div class="brand">🏥 HospitalMS</div>
+  <nav>
+    <a href="#" class="active" onclick="show('dashboard',this)"><span class="icon">📊</span> Dashboard</a>
+    <a href="#" onclick="show('patients',this)"><span class="icon">🧑‍⚕️</span> Patients</a>
+    <a href="#" onclick="show('doctors',this)"><span class="icon">👨‍⚕️</span> Doctors</a>
+    <a href="#" onclick="show('appointments',this)"><span class="icon">📅</span> Appointments</a>
+    <a href="#" onclick="show('departments',this)"><span class="icon">🏢</span> Departments</a>
+    <a href="#" onclick="show('medications',this)"><span class="icon">💊</span> Medications</a>
+    <a href="#" onclick="show('reports',this)"><span class="icon">📋</span> Reports</a>
+  </nav>
+</div>
+
+<div class="main">
+
+  <!-- DASHBOARD -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-title">Dashboard</div>
+    <div class="stat-cards">
+      <div class="stat-card"><div class="label">Total Patients</div><div class="value" id="s-patients">—</div><div class="accent accent-blue"></div></div>
+      <div class="stat-card"><div class="label">Total Doctors</div><div class="value" id="s-doctors">—</div><div class="accent accent-green"></div></div>
+      <div class="stat-card"><div class="label">Today's Appts</div><div class="value" id="s-today">—</div><div class="accent accent-orange"></div></div>
+      <div class="stat-card"><div class="label">Unpaid Invoices</div><div class="value" id="s-unpaid">—</div><div class="accent accent-red"></div></div>
+      <div class="stat-card"><div class="label">Low Stock Meds</div><div class="value" id="s-lowstock">—</div><div class="accent accent-purple"></div></div>
+    </div>
+    <div class="card">
+      <h5>Recent Appointments</h5>
+      <table><thead><tr><th>#</th><th>Patient</th><th>Doctor</th><th>Date</th><th>Status</th></tr></thead>
+      <tbody id="recent-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- PATIENTS -->
+  <div id="page-patients" class="page">
+    <div class="page-title">Patients</div>
+    <div class="toolbar">
+      <input id="pt-search" placeholder="Search name…" oninput="loadPatients()"/>
+      <select id="pt-blood" onchange="loadPatients()">
+        <option value="">All blood types</option>
+        <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+        <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+      </select>
+      <select id="pt-ins" onchange="loadPatients()">
+        <option value="">All insurance</option>
+        <option value="1">Has Insurance</option>
+        <option value="0">No Insurance</option>
+      </select>
+      <button class="btn-primary" onclick="openPatientModal()">+ Add Patient</button>
+    </div>
+    <div class="card">
+      <table><thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Blood</th><th>Phone</th><th>Insurance</th><th>Appts</th></tr></thead>
+      <tbody id="pt-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- DOCTORS -->
+  <div id="page-doctors" class="page">
+    <div class="page-title">Doctors &amp; Workload</div>
+    <div class="card">
+      <table><thead><tr><th>ID</th><th>Name</th><th>Specialization</th><th>Department</th><th>Total</th><th>Completed</th><th>Scheduled</th><th>Cancelled</th></tr></thead>
+      <tbody id="dr-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- APPOINTMENTS -->
+  <div id="page-appointments" class="page">
+    <div class="page-title">Appointments</div>
+    <div class="toolbar">
+      <button class="btn-primary" onclick="openApptModal()">+ Schedule Appointment</button>
+    </div>
+    <div class="card">
+      <table><thead><tr><th>ID</th><th>Patient</th><th>Doctor</th><th>Department</th><th>Date</th><th>Status</th><th>Room</th></tr></thead>
+      <tbody id="ap-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- DEPARTMENTS -->
+  <div id="page-departments" class="page">
+    <div class="page-title">Departments</div>
+    <div class="card">
+      <table><thead><tr><th>Name</th><th>Location</th><th>Budget</th><th>Head Doctor</th><th>Doctors</th><th>Rooms</th><th>Appointments</th></tr></thead>
+      <tbody id="dep-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- MEDICATIONS -->
+  <div id="page-medications" class="page">
+    <div class="page-title">Medication Inventory</div>
+    <div class="card">
+      <table><thead><tr><th>ID</th><th>Name</th><th>Category</th><th>Manufacturer</th><th>Unit Cost</th><th>Stock</th><th>Expiry</th><th>Stock Status</th><th>Expiry Status</th></tr></thead>
+      <tbody id="med-tbody"></tbody></table>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div id="page-reports" class="page">
+    <div class="page-title">Reports</div>
+    <div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="loadReport('staff')">Staff Hierarchy</button>
+      <button class="btn-primary" onclick="loadReport('risk')">Patient Risk</button>
+      <button class="btn-primary" onclick="loadReport('overdue')">Overdue Invoices</button>
+    </div>
+    <div class="card" id="report-output"><em style="color:#888">Select a report above.</em></div>
+  </div>
+
+</div>
+
+<!-- Add Patient Modal -->
+<div class="modal-overlay" id="modal-patient">
+  <div class="modal-box">
+    <h4>Add New Patient</h4>
+    <div class="form-row">
+      <div class="form-group"><label>First Name *</label><input id="p-fn" placeholder="First name"/></div>
+      <div class="form-group"><label>Last Name *</label><input id="p-ln" placeholder="Last name"/></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Date of Birth *</label><input type="date" id="p-dob"/></div>
+      <div class="form-group"><label>Gender *</label>
+        <select id="p-gender"><option value="M">Male</option><option value="F">Female</option><option value="O">Other</option></select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>Blood Type</label>
+        <select id="p-blood"><option value="">—</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>AB+</option><option>AB-</option><option>O+</option><option>O-</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Phone</label><input id="p-phone" placeholder="555-0000"/></div>
+    </div>
+    <div class="form-group"><label>Address</label><input id="p-addr" placeholder="Street, City"/></div>
+    <div class="form-group"><label>Insurance Policy No.</label><input id="p-ins" placeholder="INS-XXXX"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-patient')">Cancel</button>
+      <button class="btn-primary" onclick="submitPatient()">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- Schedule Appointment Modal -->
+<div class="modal-overlay" id="modal-appt">
+  <div class="modal-box">
+    <h4>Schedule Appointment</h4>
+    <div class="form-group"><label>Patient ID *</label><input type="number" id="a-pid" placeholder="Patient ID"/></div>
+    <div class="form-group"><label>Doctor ID *</label><input type="number" id="a-did" placeholder="Doctor ID"/></div>
+    <div class="form-group"><label>Date &amp; Time *</label><input type="datetime-local" id="a-date"/></div>
+    <div class="form-group"><label>Notes</label><input id="a-notes" placeholder="Optional notes"/></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal('modal-appt')">Cancel</button>
+      <button class="btn-primary" onclick="submitAppt()">Schedule</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
